@@ -1,3 +1,13 @@
+/* ============================================================
+   Дильшот Мамадалиев — персональный сайт флеболога
+   ЗАМЕНИТЕ файл css/style.css ЦЕЛИКОМ этим содержимым.
+   index.html, js/main.js и assets/* остаются без изменений.
+
+   Исправление наложения фото на текст: на десктопе главный
+   экран теперь построен как настоящая двухколоночная сетка.
+   Фотография живёт в собственной правой колонке и физически
+   не может пересечь текстовую — ни на одной ширине экрана.
+   ============================================================ */
 :root{
   --navy-950:#051526; --navy-900:#071E33; --navy-800:#0A2A45; --navy-700:#0E3A5C;
   --blue:#1273C4; --cyan:#2FD4E6; --teal:#14B8A6; --violet:#7A5CFA;
@@ -82,7 +92,7 @@ section{scroll-margin-top:calc(var(--header-h) + 20px)}
 @keyframes ecg{0%{stroke-dashoffset:1400;opacity:0}6%{opacity:1}70%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
 
 .hero-grid{position:relative;z-index:3;width:100%}
-.hero-copy{max-width:600px;position:relative;z-index:3}
+.hero-copy{max-width:620px;position:relative;z-index:3;min-width:0}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:#8FE3F0;
   padding:9px 16px;border:1px solid rgba(143,227,240,.3);border-radius:999px;background:rgba(47,212,230,.07)}
 .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);position:relative;flex:none}
@@ -107,10 +117,12 @@ section{scroll-margin-top:calc(var(--header-h) + 20px)}
 .soc-round svg{width:22px;height:22px}
 .soc-round:hover{transform:translateY(-4px);background:var(--brand-grad,var(--brand,#1273C4));border-color:transparent;box-shadow:0 12px 26px rgba(4,20,36,.45);color:#fff}
 
-/* ФОТО: высота ограничена и по vh, и по доступной ширине справа от текста.
-   Ширина = высота × 656/816, поэтому фигура никогда не пересекает текстовую колонку. */
+/* ---------- ФОТО ----------
+   Мобильный/планшетный режим: фото в потоке ПОД текстом, по центру.
+   Десктоп: фото — элемент правой колонки сетки (см. медиазапрос ниже).
+   Абсолютного позиционирования поверх текста больше нет нигде. */
 .hero-photo{position:relative;z-index:2;height:clamp(340px,58vw,520px);margin:44px auto 0;display:flex;justify-content:center;pointer-events:none}
-.hero-figure{position:relative;height:100%;width:max-content}
+.hero-figure{position:relative;height:100%;width:max-content;max-width:100%}
 .hero-figure img{height:100%;width:auto;max-width:none;filter:drop-shadow(0 30px 60px rgba(2,12,27,.55))}
 .hero-photo.no-photo{display:none}
 .float-chip{position:absolute;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:16px;pointer-events:none;
@@ -120,15 +132,35 @@ section{scroll-margin-top:calc(var(--header-h) + 20px)}
 .float-chip small{display:block;font-family:var(--font-body);font-weight:400;font-size:11.5px;color:#9CC4DC}
 .chip-a{display:none}
 .chip-b{right:-8px;bottom:12%}
+
 @media (min-width:1181px){
   .hero{padding:calc(var(--header-h) + 70px) 0 130px}
-  .hero-photo{position:absolute;bottom:0;margin:0;display:block;will-change:transform;
-    right:max(16px,calc((100vw - 1460px)/2));
-    height:min(84vh,760px,calc((100vw - 720px)*1.2439))}
+  /* Две независимые колонки: текст слева, фото справа.
+     Левый отступ совпадает с контейнером остальных секций,
+     правый — меньше, чтобы фигура стояла близко к краю экрана. */
+  .hero-grid{
+    display:grid;
+    grid-template-columns:minmax(0,620px) minmax(0,1fr);
+    gap:clamp(28px,3vw,56px);
+    align-items:end;
+    max-width:none;
+    padding-left:max(24px,calc((100vw - 1180px)/2 + 24px));
+    padding-right:clamp(12px,2.5vw,40px);
+  }
+  .hero-photo{
+    position:relative;right:auto;bottom:auto;margin:0;
+    display:block;justify-self:end;align-self:end;
+    /* ширина ограничена колонкой (100%), потолком 560px
+       и высотой экрана — пересесть на текст невозможно */
+    width:min(100%,560px,calc((100svh - 230px)*.804));
+    height:auto;will-change:transform;
+  }
+  .hero-figure{height:auto;width:100%}
+  .hero-figure img{width:100%;height:auto}
   .chip-b{right:-6px;bottom:15%}
 }
 @media (min-width:1400px){
-  .chip-a{display:flex;left:10px;top:13%}
+  .chip-a{display:flex;left:8px;top:12%}
 }
 .scroll-cue{position:absolute;left:24px;bottom:20px;z-index:3;display:none;align-items:center;gap:10px;color:#7FA8C2;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase}
 .scroll-cue svg{width:16px;height:16px;animation:cue 1.8s ease-in-out infinite}
